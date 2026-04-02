@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>斑图动力学 — 反应扩散系统中的自组织斑图</title>
+    <meta name="description" content="Interactive academic poster: Pattern dynamics in reaction-diffusion systems">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #ffffff;
+            --surface: #f8f9fb;
+            --border: #e2e6ec;
+            --text: #1a1a2e;
+            --text-secondary: #555770;
+            --accent: #2c5282;
+            --accent-light: #ebf2ff;
+            --header-bg: #1a1a2e;
+            --header-text: #f0f0f5;
+            --section-title: #2c5282;
+            --font-serif: 'Source Serif 4', 'Noto Serif SC', Georgia, serif;
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --radius: 6px;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .poster-header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            text-align: center;
+            padding: 36px 24px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poster-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6);
+            background-size: 200% 100%;
+            animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: 200% 0;
+            }
+        }
+
+        .poster-header h1 {
+            font-size: clamp(24px, 3.2vw, 36px);
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .poster-header .subtitle {
+            font-size: clamp(14px, 1.8vw, 18px);
+            font-weight: 400;
+            opacity: 0.82;
+            letter-spacing: 1px;
+        }
+
+        .poster-body {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 20px 20px;
+            display: grid;
+            grid-template-columns: minmax(320px, 480px) 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px 22px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--section-title);
+            border-bottom: 2px solid var(--accent-light);
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .sim-column {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            background: #0a0a14;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            aspect-ratio: 1;
+        }
+
+        #simCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            cursor: crosshair;
+        }
+
+        .iter-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #ddd;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .model-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(44, 82, 130, 0.8);
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .ctrl-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: var(--font-serif);
+            font-size: 13px;
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .btn:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        .btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+            gap: 6px;
+        }
+
+        .preset-btn {
+            font-family: var(--font-serif);
+            font-size: 12.5px;
+            padding: 5px 4px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            transition: all .15s;
+            text-align: center;
+        }
+
+        .preset-btn:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        .preset-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .slider-group {
+            margin-bottom: 10px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+
+        .slider-label .val {
+            font-family: var(--font-mono);
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent);
+            height: 6px;
+        }
+
+        .cmap-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .cmap-btn {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 3px 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .cmap-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .cmap-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border-left: 3px solid var(--accent);
+        }
+
+        .theory-column {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .model-eq {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+            margin: 6px 0;
+            transition: border-color .3s, box-shadow .3s;
+        }
+
+        .model-eq.active-eq {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+
+        .model-eq .katex-display {
+            margin: 0.3em 0;
+        }
+
+        .model-eq-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .desc-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .param-table th {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .param-table th:first-child {
+            border-radius: var(--radius) 0 0 0;
+        }
+
+        .param-table th:last-child {
+            border-radius: 0 var(--radius) 0 0;
+        }
+
+        .param-table td {
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .param-table tr:nth-child(even) td {
+            background: var(--surface);
+        }
+
+        .param-table .mono {
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .param-table .model-group td {
+            background: var(--accent-light);
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        .pattern-list {
+            list-style: none;
+        }
+
+        .pattern-list li {
+            padding: 5px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 13.5px;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .pattern-list li:last-child {
+            border: none;
+        }
+
+        .pattern-list .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-block;
+            position: relative;
+            top: -1px;
+        }
+
+        .pattern-list .params {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .poster-footer {
+            max-width: 1180px;
+            margin: 0 auto 30px;
+            padding: 0 20px;
+        }
+
+        .refs {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            border-top: 2px solid var(--border);
+            padding-top: 14px;
+            margin-top: 6px;
+        }
+
+        .refs p {
+            margin-bottom: 3px;
+        }
+
+        @media (max-width: 780px) {
+            .poster-body {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="poster-header">
+        <h1>斑图动力学</h1>
+        <div class="subtitle">反应扩散系统中的自组织斑图形成&ensp;|&ensp;Self-Organized Pattern Formation in Reaction-Diffusion Systems
+        </div>
+    </header>
+
+    <main class="poster-body">
+
+        <!-- ===== LEFT: Simulation ===== -->
+        <section class="sim-column">
+            <div class="canvas-wrap">
+                <canvas id="simCanvas" width="256" height="256"></canvas>
+                <div class="model-badge" id="modelBadge">Gray-Scott</div>
+                <div class="iter-badge" id="iterBadge">iter: 0</div>
+            </div>
+
+            <div class="card" style="padding:14px 18px;">
+                <div class="ctrl-row" style="margin-bottom:10px;">
+                    <button class="btn active" id="btnPlay" onclick="togglePlay()">▶ 播放</button>
+                    <button class="btn" id="btnReset" onclick="resetSim()">↻ 重置</button>
+                </div>
+
+                <div style="font-size:13px;font-weight:600;margin-bottom:6px;">预设斑图 Presets</div>
+                <div class="preset-grid" id="presetGrid"></div>
+
+                <!-- Gray-Scott sliders -->
+                <div id="gsSliders" style="margin-top:14px;">
+                    <div class="slider-group">
+                        <div class="slider-label"><span>供给速率 $F$</span><span class="val" id="valF">0.0550</span></div>
+                        <input type="range" id="sliderF" min="0.005" max="0.08" step="0.0001" value="0.055">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>移除速率 $k$</span><span class="val" id="valK">0.0620</span></div>
+                        <input type="range" id="sliderK" min="0.03" max="0.075" step="0.0001" value="0.062">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>扩散系数 $D_u$</span><span class="val" id="valDu">0.2097</span>
+                        </div>
+                        <input type="range" id="sliderDu" min="0.05" max="0.40" step="0.001" value="0.2097">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>扩散系数 $D_v$</span><span class="val" id="valDv">0.1050</span>
+                        </div>
+                        <input type="range" id="sliderDv" min="0.02" max="0.20" step="0.001" value="0.105">
+                    </div>
+                </div>
+
+                <!-- Barkley sliders -->
+                <div id="bkSliders" style="margin-top:14px;display:none;">
+                    <div class="slider-group">
+                        <div class="slider-label"><span>阈值参数 $a$</span><span class="val" id="valA">0.700</span></div>
+                        <input type="range" id="sliderA" min="0.4" max="1.0" step="0.01" value="0.7">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>恢复参数 $b$</span><span class="val" id="valB">0.050</span></div>
+                        <input type="range" id="sliderB" min="0.001" max="0.15" step="0.001" value="0.05">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>时间尺度分离 $\\varepsilon$</span><span class="val"
+                                id="valEps">0.020</span></div>
+                        <input type="range" id="sliderEps" min="0.005" max="0.10" step="0.001" value="0.02">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>扩散系数 $D_u$</span><span class="val" id="valDuBk">1.000</span>
+                        </div>
+                        <input type="range" id="sliderDuBk" min="0.1" max="2.0" step="0.01" value="1.0">
+                    </div>
+                </div>
+
+                <!-- Shared speed slider -->
+                <div class="slider-group">
+                    <div class="slider-label"><span>模拟速度</span><span class="val" id="valSpeed">16</span></div>
+                    <input type="range" id="sliderSpeed" min="1" max="40" step="1" value="16">
+                </div>
+
+                <div style="font-size:13px;font-weight:600;margin-top:8px;margin-bottom:4px;">色彩映射 Colormap</div>
+                <div class="cmap-row" id="cmapRow"></div>
+
+                <div class="hint" id="hintText">💡 点击画布可注入化学物质 $V$，触发局部斑图生长</div>
+            </div>
+        </section>
+
+        <!-- ===== RIGHT: Theory ===== -->
+        <section class="theory-column">
+
+            <div class="card">
+                <div class="card-title"><span class="num">1</span>数学模型 Mathematical Models</div>
+                <p class="desc-text" style="margin-bottom:8px;">
+                    反应扩散系统中最典型的两类斑图分别源于<strong>图灵失稳</strong>（Turing Instability）与<strong>可激发介质</strong>（Excitable
+                    Media）机制，分别由 Gray-Scott 模型和 Barkley 模型描述。
+                </p>
+
+                <div class="model-eq active-eq" id="eqGS">
+                    <div class="model-eq-label">▎Gray-Scott 模型 — 图灵斑图</div>
+                    $$\frac{\partial u}{\partial t} = D_u \nabla^2 u - uv^2 + F(1-u)$$
+                    $$\frac{\partial v}{\partial t} = D_v \nabla^2 v + uv^2 - (F+k)v$$
+                </div>
+
+                <div class="model-eq" id="eqBK">
+                    <div class="model-eq-label">▎Barkley 模型 — 螺旋波</div>
+                    $$\frac{\partial u}{\partial t} = D_u \nabla^2 u + \frac{1}{\varepsilon}\,u(1-u)\!\left(u -
+                    \frac{v+b}{a}\right)$$
+                    $$\frac{\partial v}{\partial t} = u - v$$
+                </div>
+
+                <p class="desc-text" style="margin-top:8px;">
+                    两类模型均为耦合偏微分方程，通过反应项与扩散项的相互作用，在均匀态附近产生对称破缺，自发形成空间有序的<strong>斑图</strong>。
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span class="num">2</span>参数说明 Parameters</div>
+                <table class="param-table">
+                    <thead>
+                        <tr>
+                            <th>模型</th>
+                            <th>参数</th>
+                            <th>范围</th>
+                            <th>物理含义</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="model-group">
+                            <td colspan="4">Gray-Scott（图灵斑图）</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">GS</td>
+                            <td class="mono">F</td>
+                            <td class="mono">0.01–0.08</td>
+                            <td>基底 $U$ 的供给速率</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">GS</td>
+                            <td class="mono">k</td>
+                            <td class="mono">0.03–0.07</td>
+                            <td>催化剂 $V$ 的移除速率</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">GS</td>
+                            <td class="mono">D<sub>u</sub>/D<sub>v</sub></td>
+                            <td class="mono">≈2:1</td>
+                            <td>扩散系数比（图灵条件）</td>
+                        </tr>
+                        <tr class="model-group">
+                            <td colspan="4">Barkley（可激发介质）</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">BK</td>
+                            <td class="mono">a, b</td>
+                            <td class="mono">0.4–1.0</td>
+                            <td>激发阈值与恢复偏移</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">BK</td>
+                            <td class="mono">ε</td>
+                            <td class="mono">0.005–0.1</td>
+                            <td>快慢变量时间尺度分离</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span class="num">3</span>典型斑图模式 Pattern Classification</div>
+                <p class="desc-text" style="margin-bottom:8px;">反应扩散系统可产生多种空间有序结构，统称为<strong>斑图</strong>：</p>
+                <ul class="pattern-list">
+                    <li><span class="dot" style="background:#f59e0b;"></span><strong>斑点 Spots</strong> <span
+                            class="params">GS: F≈0.030, k≈0.062</span></li>
+                    <li><span class="dot" style="background:#3b82f6;"></span><strong>条纹 Stripes</strong> <span
+                            class="params">GS: F≈0.035, k≈0.060</span></li>
+                    <li><span class="dot" style="background:#8b5cf6;"></span><strong>迷宫 Labyrinth</strong> <span
+                            class="params">GS: F≈0.029, k≈0.057</span></li>
+                    <li><span class="dot" style="background:#10b981;"></span><strong>珊瑚 Coral</strong> <span
+                            class="params">GS: F≈0.055, k≈0.062</span></li>
+                    <li><span class="dot" style="background:#ec4899;"></span><strong>有丝分裂 Mitosis</strong> <span
+                            class="params">GS: F≈0.037, k≈0.065</span></li>
+                    <li><span class="dot" style="background:#ef4444;"></span><strong>螺旋波 Spiral Waves</strong> <span
+                            class="params">BK: a≈0.7, b≈0.05</span></li>
+                </ul>
+                <p class="desc-text" style="margin-top:10px;">
+                    这些斑图均为<strong>远离平衡态的自组织耗散结构</strong>：微小扰动经反应-扩散耦合放大后，自发打破空间均匀性，形成稳定的宏观有序斑图。
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="poster-footer">
+        <div class="refs">
+            <strong>参考文献 References</strong>
+            <p>[1] Turing, A.M. "The chemical basis of morphogenesis." <em>Phil. Trans. R. Soc. Lond. B</em>,
+                237(641):37–72, 1952.</p>
+            <p>[2] Gray, P. &amp; Scott, S.K. "Autocatalytic reactions in the isothermal, continuous stirred tank
+                reactor." <em>Chem. Eng. Sci.</em>, 39(6):1087–1097, 1984.</p>
+            <p>[3] Pearson, J.E. "Complex patterns in a simple system." <em>Science</em>, 261(5118):189–192, 1993.</p>
+            <p>[4] Barkley, D. "A model for fast computer simulation of waves in excitable media." <em>Physica D</em>,
+                49(1-2):61–70, 1991.</p>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+            const N = 256, NN = N * N;
+
+            let u = new Float32Array(NN), v = new Float32Array(NN);
+            let uN = new Float32Array(NN), vN = new Float32Array(NN);
+
+            /* --- Model state --- */
+            let modelType = 'gs'; // 'gs' or 'bk'
+            let gs = { F: 0.055, k: 0.062, Du: 0.2097, Dv: 0.105 };
+            let bk = { a: 0.7, b: 0.05, eps: 0.02, Du: 1.0 };
+            const dt_bk = 0.015;
+
+            let stepsPerFrame = 16, running = true, iter = 0;
+
+            const presets = [
+                { name: '斑点', model: 'gs', F: 0.030, k: 0.062 },
+                { name: '条纹', model: 'gs', F: 0.035, k: 0.060 },
+                { name: '迷宫', model: 'gs', F: 0.029, k: 0.057 },
+                { name: '珊瑚', model: 'gs', F: 0.055, k: 0.062 },
+                { name: '分裂', model: 'gs', F: 0.037, k: 0.065 },
+                { name: '螺旋波', model: 'bk', a: 0.7, b: 0.05, eps: 0.02, Du: 1.0 },
+            ];
+
+            /* --- Colormaps --- */
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function buildLUT(stops) {
+                const l = new Uint8Array(256 * 3);
+                for (let i = 0; i < 256; i++) {
+                    const t = i / 255, seg = t * (stops.length - 1), idx = Math.min(Math.floor(seg), stops.length - 2), lt = seg - idx;
+                    l[i * 3] = Math.round(lerp(stops[idx][0], stops[idx + 1][0], lt) * 255); l[i * 3 + 1] = Math.round(lerp(stops[idx][1], stops[idx + 1][1], lt) * 255); l[i * 3 + 2] = Math.round(lerp(stops[idx][2], stops[idx + 1][2], lt) * 255);
+                } return l;
+            }
+            const cmaps = {
+                Viridis: buildLUT([[.267, .004, .329], [.282, .14, .458], [.253, .265, .53], [.163, .471, .558], [.134, .658, .517], [.478, .821, .318], [.993, .906, .144]]),
+                Inferno: buildLUT([[.001, 0, .014], [.19, .065, .37], [.52, .11, .42], [.83, .22, .17], [.99, .56, .04], [.99, .99, .65]]),
+                Coolwarm: buildLUT([[.23, .3, .75], [.55, .68, .87], [.87, .87, .87], [.96, .6, .47], [.71, .12, .11]]),
+                Grayscale: buildLUT([[0, 0, 0], [1, 1, 1]])
+            };
+            let activeCmap = 'Viridis', lut = cmaps[activeCmap];
+
+            const canvas = document.getElementById('simCanvas'), ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(N, N), pixels = imgData.data;
+
+            /* --- Seed functions --- */
+            function seedGS() {
+                u.fill(1); v.fill(0);
+                const n = 12 + Math.floor(Math.random() * 8);
+                for (let s = 0; s < n; s++) {
+                    const cx = 20 + Math.floor(Math.random() * (N - 40)), cy = 20 + Math.floor(Math.random() * (N - 40)), r = 3 + Math.floor(Math.random() * 5);
+                    for (let dy = -r; dy <= r; dy++)for (let dx = -r; dx <= r; dx++)if (dx * dx + dy * dy <= r * r) {
+                        const i = ((cy + dy + N) % N) * N + ((cx + dx + N) % N);
+                        u[i] = 0.5 + Math.random() * 0.02; v[i] = 0.25 + Math.random() * 0.02;
+                    }
+                }
+                iter = 0;
+            }
+
+            function seedSpiral() {
+                u.fill(0); v.fill(0);
+                const cx = Math.floor(N / 2), cy = Math.floor(N / 2);
+                // Top-left quadrant: excited (creates a half-plane wave)
+                for (let y = 0; y < cy; y++) for (let x = 0; x < cx; x++) {
+                    u[y * N + x] = 0.95;
+                }
+                // Bottom half: refractory (blocks wave, creates single free tip at center)
+                for (let y = cy; y < N; y++) for (let x = 0; x < N; x++) {
+                    v[y * N + x] = 0.8;
+                }
+                iter = 0;
+            }
+
+            function seed() { modelType === 'gs' ? seedGS() : seedSpiral(); }
+
+            /* --- Step functions --- */
+            function stepGS() {
+                const { F, k: K, Du: DU, Dv: DV } = gs;
+                for (let y = 0; y < N; y++) {
+                    const ym = y === 0 ? N - 1 : y - 1, yp = y === N - 1 ? 0 : y + 1;
+                    const yN = y * N, ymN = ym * N, ypN = yp * N;
+                    for (let x = 0; x < N; x++) {
+                        const xm = x === 0 ? N - 1 : x - 1, xp = x === N - 1 ? 0 : x + 1;
+                        const i = yN + x, uv = u[i], vv = v[i], uvv = uv * vv * vv;
+                        const lu = u[yN + xp] + u[yN + xm] + u[ypN + x] + u[ymN + x] - 4 * uv;
+                        const lv = v[yN + xp] + v[yN + xm] + v[ypN + x] + v[ymN + x] - 4 * vv;
+                        uN[i] = uv + DU * lu - uvv + F * (1 - uv);
+                        vN[i] = vv + DV * lv + uvv - (F + K) * vv;
+                    }
+                }
+                let t; t = u; u = uN; uN = t; t = v; v = vN; vN = t; iter++;
+            }
+
+            function stepBK() {
+                const { a, b, eps, Du: DU } = bk;
+                for (let y = 0; y < N; y++) {
+                    // Neumann (no-flux) boundaries for single spiral wave
+                    const ym = Math.max(0, y - 1), yp = Math.min(N - 1, y + 1);
+                    const yN = y * N, ymN = ym * N, ypN = yp * N;
+                    for (let x = 0; x < N; x++) {
+                        const xm = Math.max(0, x - 1), xp = Math.min(N - 1, x + 1);
+                        const i = yN + x, uv = u[i], vv = v[i];
+                        const lu = u[yN + xp] + u[yN + xm] + u[ypN + x] + u[ymN + x] - 4 * uv;
+                        const uth = (vv + b) / a;
+                        uN[i] = Math.max(0, Math.min(1, uv + dt_bk * (DU * lu + uv * (1 - uv) * (uv - uth) / eps)));
+                        vN[i] = Math.max(0, vv + dt_bk * (uv - vv));
+                    }
+                }
+                let t; t = u; u = uN; uN = t; t = v; v = vN; vN = t; iter++;
+            }
+
+            /* --- Render --- */
+            function render() {
+                for (let i = 0; i < NN; i++) {
+                    const val = modelType === 'gs' ? v[i] * 2.5 : u[i];
+                    const ci = Math.max(0, Math.min(255, Math.round(val * 255)));
+                    const p = i * 4, c = ci * 3;
+                    pixels[p] = lut[c]; pixels[p + 1] = lut[c + 1]; pixels[p + 2] = lut[c + 2]; pixels[p + 3] = 255;
+                }
+                ctx.putImageData(imgData, 0, 0);
+                document.getElementById('iterBadge').textContent = 'iter: ' + iter;
+            }
+
+            /* --- Animation loop --- */
+            function loop() {
+                if (running) {
+                    const steps = modelType === 'gs' ? stepsPerFrame : Math.max(1, Math.round(stepsPerFrame * 0.25));
+                    const fn = modelType === 'gs' ? stepGS : stepBK;
+                    for (let s = 0; s < steps; s++) fn();
+                    render();
+                }
+                requestAnimationFrame(loop);
+            }
+
+            /* --- Model switching --- */
+            function switchModel(type) {
+                modelType = type;
+                document.getElementById('gsSliders').style.display = type === 'gs' ? '' : 'none';
+                document.getElementById('bkSliders').style.display = type === 'bk' ? '' : 'none';
+                document.getElementById('eqGS').classList.toggle('active-eq', type === 'gs');
+                document.getElementById('eqBK').classList.toggle('active-eq', type === 'bk');
+                document.getElementById('modelBadge').textContent = type === 'gs' ? 'Gray-Scott' : 'Barkley';
+                document.getElementById('hintText').innerHTML = type === 'gs'
+                    ? '💡 点击画布可注入化学物质 V，触发局部斑图生长'
+                    : '💡 点击画布可注入激发脉冲，触发波传播';
+            }
+
+            /* --- Controls --- */
+            window.togglePlay = function () {
+                running = !running;
+                document.getElementById('btnPlay').textContent = running ? '⏸ 暂停' : '▶ 播放';
+                document.getElementById('btnPlay').classList.toggle('active', running);
+            };
+            window.resetSim = function () { seed(); render(); };
+
+            function syncGS() {
+                document.getElementById('sliderF').value = gs.F; document.getElementById('valF').textContent = gs.F.toFixed(4);
+                document.getElementById('sliderK').value = gs.k; document.getElementById('valK').textContent = gs.k.toFixed(4);
+                document.getElementById('sliderDu').value = gs.Du; document.getElementById('valDu').textContent = gs.Du.toFixed(4);
+                document.getElementById('sliderDv').value = gs.Dv; document.getElementById('valDv').textContent = gs.Dv.toFixed(4);
+            }
+            function syncBK() {
+                document.getElementById('sliderA').value = bk.a; document.getElementById('valA').textContent = bk.a.toFixed(3);
+                document.getElementById('sliderB').value = bk.b; document.getElementById('valB').textContent = bk.b.toFixed(3);
+                document.getElementById('sliderEps').value = bk.eps; document.getElementById('valEps').textContent = bk.eps.toFixed(3);
+                document.getElementById('sliderDuBk').value = bk.Du; document.getElementById('valDuBk').textContent = bk.Du.toFixed(3);
+            }
+
+            function applyPreset(idx) {
+                const p = presets[idx];
+                if (p.model === 'gs') {
+                    gs.F = p.F; gs.k = p.k; switchModel('gs'); syncGS(); seedGS();
+                } else {
+                    bk.a = p.a; bk.b = p.b; bk.eps = p.eps; bk.Du = p.Du; switchModel('bk'); syncBK(); seedSpiral();
+                }
+                iter = 0;
+                document.querySelectorAll('.preset-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+            }
+
+            // Build presets
+            (function () {
+                const grid = document.getElementById('presetGrid');
+                presets.forEach((p, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'preset-btn'; btn.textContent = p.name;
+                    btn.onclick = () => applyPreset(i); grid.appendChild(btn);
+                });
+            })();
+
+            // Build colormaps
+            (function () {
+                const row = document.getElementById('cmapRow');
+                Object.keys(cmaps).forEach(name => {
+                    const btn = document.createElement('button');
+                    btn.className = 'cmap-btn' + (name === activeCmap ? ' active' : '');
+                    btn.textContent = name;
+                    btn.onclick = () => {
+                        activeCmap = name; lut = cmaps[name];
+                        document.querySelectorAll('.cmap-btn').forEach(b => b.classList.toggle('active', b.textContent === name)); render();
+                    };
+                    row.appendChild(btn);
+                });
+            })();
+
+            // GS sliders
+            [['sliderF', 'F', 'valF'], ['sliderK', 'k', 'valK'], ['sliderDu', 'Du', 'valDu'], ['sliderDv', 'Dv', 'valDv']].forEach(([sid, key, vid]) => {
+                document.getElementById(sid).addEventListener('input', function () {
+                    gs[key] = parseFloat(this.value); document.getElementById(vid).textContent = gs[key].toFixed(4);
+                    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                });
+            });
+
+            // BK sliders
+            [['sliderA', 'a', 'valA'], ['sliderB', 'b', 'valB'], ['sliderEps', 'eps', 'valEps'], ['sliderDuBk', 'Du', 'valDuBk']].forEach(([sid, key, vid]) => {
+                document.getElementById(sid).addEventListener('input', function () {
+                    bk[key] = parseFloat(this.value); document.getElementById(vid).textContent = bk[key].toFixed(3);
+                    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                });
+            });
+
+            // Speed slider
+            document.getElementById('sliderSpeed').addEventListener('input', function () {
+                stepsPerFrame = parseInt(this.value); document.getElementById('valSpeed').textContent = stepsPerFrame;
+            });
+
+            // Click to perturb
+            canvas.addEventListener('mousedown', perturb);
+            canvas.addEventListener('mousemove', e => { if (e.buttons === 1) perturb(e); });
+            function perturb(e) {
+                const rect = canvas.getBoundingClientRect();
+                const cx = Math.floor((e.clientX - rect.left) / rect.width * N);
+                const cy = Math.floor((e.clientY - rect.top) / rect.height * N);
+                const r = 5;
+                for (let dy = -r; dy <= r; dy++)for (let dx = -r; dx <= r; dx++)if (dx * dx + dy * dy <= r * r) {
+                    const i = ((cy + dy + N) % N) * N + ((cx + dx + N) % N);
+                    if (modelType === 'gs') { u[i] = 0.5; v[i] = 0.25; }
+                    else { u[i] = 1.0; }
+                }
+            }
+
+            /* --- Start --- */
+            seedGS(); syncGS(); render(); loop();
+        })();
+    </script>
+</body>
+
+</html>
