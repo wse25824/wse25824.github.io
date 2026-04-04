@@ -600,13 +600,295 @@
             color: #991b1b;
         }
 
-        @media (max-width: 780px) {
+        /* ===== Responsive: medium screens ===== */
+        @media (max-width: 1024px) {
             .poster-body {
                 grid-template-columns: 1fr;
+                padding: 20px 16px;
+                gap: 18px;
+            }
+
+            .qa-section {
+                padding: 0 16px 10px;
+            }
+
+            .poster-footer {
+                padding: 0 16px;
+            }
+
+            .qa-card-img {
+                height: 280px;
+            }
+        }
+
+        /* ===== Responsive: tablet ===== */
+        @media (max-width: 780px) {
+            .poster-header {
+                padding: 28px 16px 22px;
+            }
+
+            .poster-header h1 {
+                font-size: 22px;
+                letter-spacing: 1px;
+            }
+
+            .poster-header .subtitle {
+                font-size: 13px;
+            }
+
+            body {
+                font-size: 14px;
+            }
+
+            .poster-body {
+                grid-template-columns: 1fr;
+                padding: 16px 12px;
+                gap: 14px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .card-title {
+                font-size: 15px;
+            }
+
+            .canvas-wrap {
+                max-width: 100%;
+            }
+
+            .qa-section {
+                padding: 0 12px 10px;
             }
 
             .qa-grid {
                 grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .qa-card-img {
+                height: 240px;
+            }
+
+            .qa-question {
+                font-size: 14px;
+            }
+
+            .qa-answer {
+                font-size: 13px;
+            }
+
+            .qa-section-header h2 {
+                font-size: 20px;
+            }
+
+            .qa-section-header::before,
+            .qa-section-header::after {
+                width: calc(50% - 120px);
+            }
+
+            .poster-footer {
+                padding: 0 12px;
+            }
+
+            .param-table {
+                display: block;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .model-eq {
+                padding: 10px 12px;
+            }
+
+            .desc-text {
+                font-size: 13px;
+            }
+
+            .ctrl-row {
+                gap: 6px;
+            }
+
+            .btn {
+                padding: 8px 14px;
+                font-size: 13px;
+            }
+
+            .preset-grid {
+                grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+            }
+        }
+
+        /* ===== Responsive: phone ===== */
+        @media (max-width: 480px) {
+            .poster-header {
+                padding: 20px 12px 16px;
+            }
+
+            .poster-header h1 {
+                font-size: 20px;
+                letter-spacing: 0.5px;
+            }
+
+            .poster-header .subtitle {
+                font-size: 12px;
+                letter-spacing: 0;
+            }
+
+            body {
+                font-size: 13.5px;
+                line-height: 1.65;
+            }
+
+            .poster-body {
+                padding: 12px 10px;
+                gap: 12px;
+            }
+
+            .card {
+                padding: 14px 12px;
+                border-radius: 8px;
+            }
+
+            .card-title {
+                font-size: 14px;
+                gap: 6px;
+                margin-bottom: 10px;
+            }
+
+            .card-title .num {
+                width: 20px;
+                height: 20px;
+                font-size: 11px;
+            }
+
+            .canvas-wrap {
+                border-radius: 8px;
+            }
+
+            .slider-group {
+                margin-bottom: 8px;
+            }
+
+            .slider-label {
+                font-size: 12px;
+            }
+
+            .hint {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+
+            .qa-section {
+                padding: 0 10px 8px;
+            }
+
+            .qa-section-header {
+                margin-bottom: 18px;
+            }
+
+            .qa-section-header h2 {
+                font-size: 18px;
+                padding: 0 12px;
+            }
+
+            .qa-section-header .en {
+                font-size: 11px;
+            }
+
+            .qa-section-header::before,
+            .qa-section-header::after {
+                width: calc(50% - 100px);
+            }
+
+            .qa-grid {
+                gap: 14px;
+            }
+
+            .qa-card {
+                border-radius: 8px;
+            }
+
+            .qa-card-img {
+                height: 200px;
+            }
+
+            .qa-card-body {
+                padding: 14px 14px 16px;
+            }
+
+            .qa-question {
+                font-size: 13.5px;
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+
+            .qa-question .q-icon {
+                width: 22px;
+                height: 22px;
+                font-size: 11px;
+            }
+
+            .qa-answer {
+                font-size: 12.5px;
+                line-height: 1.75;
+            }
+
+            .qa-tag {
+                font-size: 10px;
+                padding: 2px 8px;
+            }
+
+            .model-eq {
+                padding: 8px 10px;
+            }
+
+            .model-eq .katex-display {
+                font-size: 0.85em;
+            }
+
+            .model-eq-label {
+                font-size: 11px;
+            }
+
+            .param-table th,
+            .param-table td {
+                padding: 5px 6px;
+                font-size: 12px;
+            }
+
+            .pattern-list li {
+                font-size: 12.5px;
+                padding: 4px 0;
+            }
+
+            .pattern-list .params {
+                font-size: 10.5px;
+            }
+
+            .poster-footer {
+                padding: 0 10px;
+                margin-bottom: 20px;
+            }
+
+            .refs {
+                font-size: 11.5px;
+            }
+
+            .cmap-btn {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+
+            .preset-btn {
+                font-size: 11.5px;
+                padding: 5px 2px;
+            }
+
+            .preset-grid {
+                grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+                gap: 4px;
             }
         }
     </style>
