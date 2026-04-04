@@ -435,8 +435,177 @@
             margin-bottom: 3px;
         }
 
+        /* === Q&A Section === */
+        .qa-section {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 20px 10px;
+        }
+
+        .qa-section-header {
+            text-align: center;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .qa-section-header::before,
+        .qa-section-header::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: calc(50% - 160px);
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        .qa-section-header::before {
+            left: 0;
+        }
+
+        .qa-section-header::after {
+            right: 0;
+        }
+
+        .qa-section-header h2 {
+            font-size: clamp(18px, 2.4vw, 24px);
+            font-weight: 900;
+            color: var(--header-bg);
+            letter-spacing: 2px;
+            display: inline-block;
+            background: var(--bg);
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .qa-section-header .en {
+            display: block;
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .qa-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .qa-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .qa-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .qa-card-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .qa-card-body {
+            padding: 18px 20px 20px;
+        }
+
+        .qa-question {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 10px;
+            line-height: 1.6;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .qa-question .q-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .qa-answer {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.85;
+        }
+
+        .qa-answer strong {
+            color: var(--text);
+        }
+
+        .qa-answer .highlight {
+            background: linear-gradient(transparent 60%, rgba(59, 130, 246, 0.15) 60%);
+            padding: 0 2px;
+        }
+
+        .qa-answer .math-note {
+            display: inline-block;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            margin: 2px 0;
+        }
+
+        .qa-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-top: 10px;
+            margin-right: 4px;
+        }
+
+        .tag-biology {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .tag-ecology {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .tag-math {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .tag-physics {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
         @media (max-width: 780px) {
             .poster-body {
+                grid-template-columns: 1fr;
+            }
+
+            .qa-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -626,6 +795,119 @@
             </div>
         </section>
     </main>
+
+    <!-- ===== Q&A: 探索与思考 ===== -->
+    <section class="qa-section">
+        <div class="qa-section-header">
+            <h2>探索与思考<span class="en">Explorations &amp; Reflections</span></h2>
+        </div>
+
+        <div class="qa-grid">
+
+            <!-- Q1: Zebra stripes -->
+            <div class="qa-card">
+                <img class="qa-card-img" src="images/zebra.png" alt="斑马条纹特写">
+                <div class="qa-card-body">
+                    <div class="qa-question">
+                        <span class="q-icon">Q</span>
+                        <span>斑马是黑底白纹还是白底黑纹？</span>
+                    </div>
+                    <div class="qa-answer">
+                        <p>
+                            答案是：<strong
+                                class="highlight">黑底白纹</strong>。胚胎发育早期，斑马皮肤底色为黑色（含黑色素细胞），白色条纹是后续<strong>反应扩散机制</strong>抑制黑色素合成的结果。
+                            这一过程可以用 Turing 型反应扩散方程来描述：激活子（黑色素信号）产生后自我放大，同时释放远距离扩散的抑制子来"擦除"周围区域的颜色，从而在黑色基底上刻画出白色条带。
+                        </p>
+                        <p style="margin-top:6px;">
+                            证据来自斑马胚胎学——腹部最后闭合的区域往往<strong>全黑无白纹</strong>，说明白纹是在黑色基底上被"雕刻"出来的。
+                            Murray（1981）用反应扩散模型在不同体型的曲面上模拟，成功复现了斑马、长颈鹿乃至猫科动物的多样斑纹。
+                        </p>
+                        <span class="qa-tag tag-biology">发育生物学</span>
+                        <span class="qa-tag tag-math">Turing 模型</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q2: Satellite desertification -->
+            <div class="qa-card">
+                <img class="qa-card-img" src="images/desertification.png" alt="卫星图中的虎斑灌木带状植被">
+                <div class="qa-card-body">
+                    <div class="qa-question">
+                        <span class="q-icon">Q</span>
+                        <span>你能从卫星图中判断一片草原是否正在走向荒漠化吗？斑图形状能给出什么线索？</span>
+                    </div>
+                    <div class="qa-answer">
+                        <p>
+                            <strong class="highlight">可以！植被斑图的几何形状就是预警信号。</strong>
+                            在非洲萨赫勒（Sahel）、澳大利亚干旱区等地，卫星图中常出现"虎斑灌木"（Tiger
+                            Bush），植被以规则的<strong>带状</strong>或<strong>斑点状</strong>排列在裸土上。
+                        </p>
+                        <p style="margin-top:6px;">
+                            Rietkerk 等人（2004）用水-植被反应扩散模型揭示：随着降雨减少，植被斑图依次经历<strong>"间隙 → 迷宫 → 条带 → 斑点 →
+                                裸土"</strong>的形态转变。
+                            当卫星图中观察到植被从条带向<strong>孤立斑点</strong>转变时，意味着生态系统正逼近<strong>不可逆的临界点</strong>。
+                            这一发现让斑图动力学成为生态预警（Early Warning Signals）的前沿工具。
+                        </p>
+                        <span class="qa-tag tag-ecology">生态预警</span>
+                        <span class="qa-tag tag-math">Rietkerk 模型</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q3: Tiger stripes vs leopard spots -->
+            <div class="qa-card">
+                <img class="qa-card-img" src="images/tiger_leopard.png" alt="老虎条纹与豹子斑点对比">
+                <div class="qa-card-body">
+                    <div class="qa-question">
+                        <span class="q-icon">Q</span>
+                        <span>为什么老虎是条纹而豹子是斑点？你能从反应扩散模型中找到答案吗？</span>
+                    </div>
+                    <div class="qa-answer">
+                        <p>
+                            <strong class="highlight">关键在于体型尺寸与扩散参数的比值。</strong>
+                            James D. Murray 在 <em>Mathematical
+                                Biology</em>（1989）中用同一组反应扩散方程，仅改变<strong>几何域的尺寸</strong>，就复现了从条纹到斑点的转变。
+                        </p>
+                        <p style="margin-top:6px;">
+                            直觉解释：Turing 失稳所选择的<strong>特征波长</strong> $\lambda$ 由扩散系数比 $D_u/D_v$ 和反应动力学决定。
+                            当动物体表的宽度 $L$ 仅容纳少量半波长（$L/\lambda$ 较小）时，产生<strong>条纹</strong>（如老虎窄长的躯体）；
+                            当 $L/\lambda$ 较大时，二维不稳定模式被激活，形成<strong>斑点</strong>或<strong>玫瑰花结</strong>（如豹子较宽阔的体表）。
+                            模型甚至预测：<strong>尾部因截面小而只会出现条纹</strong>——这正与自然界中"花豹身上有斑点但尾巴却是条纹"的事实一致！
+                        </p>
+                        <span class="qa-tag tag-biology">形态发生</span>
+                        <span class="qa-tag tag-math">Murray 理论</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q4: Simple rules → Complexity -->
+            <div class="qa-card">
+                <img class="qa-card-img" src="images/complexity.png" alt="从简单规则涌现的复杂图案——贝壳、BZ反应、指纹、沙丘">
+                <div class="qa-card-body">
+                    <div class="qa-question">
+                        <span class="q-icon">Q</span>
+                        <span>简单的两个方程为何能产生如此复杂的图案？"简单规则产生复杂性"的秘密在哪里？</span>
+                    </div>
+                    <div class="qa-answer">
+                        <p>
+                            秘密在于<strong class="highlight">非线性耦合 + 对称破缺</strong>。
+                            反应扩散方程虽只有两个变量 $(u,v)$，但反应项中的非线性（如 $uv^2$）使系统具备<strong>自催化</strong>特性：微小的随机涨落被指数放大。
+                            扩散的差异性（$D_u \neq D_v$）则充当"空间筛选器"，只允许特定波长的扰动存活——这就是 <strong>Turing 失稳</strong>。
+                        </p>
+                        <p style="margin-top:6px;">
+                            更深层地看，这是<strong>耗散结构</strong>理论（Prigogine, 1977
+                            诺贝尔化学奖）的核心思想：开放系统远离平衡态时，大量微观自由度通过非线性相互作用<strong>自发涌现宏观有序结构</strong>。
+                            从贝壳花纹、BZ 化学振荡、指纹涡旋到沙漠沙丘，大自然反复演绎着同一个主题——
+                            <strong class="highlight">"少数简单规则，经非线性放大与对称破缺，足以创造无穷复杂。"</strong>
+                        </p>
+                        <span class="qa-tag tag-physics">耗散结构</span>
+                        <span class="qa-tag tag-math">非线性动力学</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
 
     <footer class="poster-footer">
         <div class="refs">
